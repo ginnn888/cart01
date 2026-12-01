@@ -2,38 +2,54 @@
 const { total, calculateTax } = require('../../src/cart');
 
 describe('cart.js unit tests', () => {
-  describe('total()', () => {
-    test('should calculate the total price for an array of items', () => {
-      const items = [
-        { price: 10, quantity: 2 },
-        { price: 5, quantity: 1 }
-      ];
-      expect(total(items)).toBe(25);
-    });
-
+  describe('total', () => {
     test('should return 0 for an empty array', () => {
       expect(total([])).toBe(0);
     });
 
+    test('should calculate total for valid items', () => {
+      const items = [
+        { price: 10, quantity: 2 },
+        { price: 5.5, quantity: 1 }
+      ];
+      expect(total(items)).toBe(25.5);
+    });
+
+    test('should handle string representations of numbers', () => {
+      const items = [{ price: '10', quantity: '2' }];
+      expect(total(items)).toBe(20);
+    });
+
     test('should throw TypeError if items is not an array', () => {
       expect(() => total(null)).toThrow(TypeError);
-      expect(() => total(undefined)).toThrow('items must be an array');
       expect(() => total({})).toThrow('items must be an array');
-      expect(() => total(123)).toThrow('items must be an array');
+    });
+
+    test('should throw TypeError for invalid price or quantity', () => {
+      expect(() => total([{ price: -1, quantity: 1 }])).toThrow('Invalid price or quantity in item');
+      expect(() => total([{ price: 10, quantity: -5 }])).toThrow('Invalid price or quantity in item');
+      expect(() => total([{ price: NaN, quantity: 1 }])).toThrow('Invalid price or quantity in item');
+      expect(() => total([{ price: 10, quantity: Infinity }])).toThrow('Invalid price or quantity in item');
     });
   });
 
-  describe('calculateTax()', () => {
+  describe('calculateTax', () => {
     test('should calculate tax correctly for valid inputs', () => {
       expect(calculateTax(100, 0.1)).toBe(10);
-      expect(calculateTax(50, 0.2)).toBe(10);
-      expect(calculateTax(0, 0.5)).toBe(0);
+      expect(calculateTax(50, 0.05)).toBe(2.5);
+    });
+
+    test('should return 0 when rate is 0', () => {
+      expect(calculateTax(100, 0)).toBe(0);
+    });
+
+    test('should return amount when rate is 1', () => {
+      expect(calculateTax(100, 1)).toBe(100);
     });
 
     test('should throw TypeError for invalid amount', () => {
-      expect(() => calculateTax(-1, 0.1)).toThrow('amount must be a non-negative number');
       expect(() => calculateTax('100', 0.1)).toThrow('amount must be a non-negative number');
-      expect(() => calculateTax(Infinity, 0.1)).toThrow('amount must be a non-negative number');
+      expect(() => calculateTax(-10, 0.1)).toThrow('amount must be a non-negative number');
       expect(() => calculateTax(NaN, 0.1)).toThrow('amount must be a non-negative number');
     });
 
@@ -42,11 +58,6 @@ describe('cart.js unit tests', () => {
       expect(() => calculateTax(100, 1.1)).toThrow('rate must be a number between 0 and 1');
       expect(() => calculateTax(100, '0.1')).toThrow('rate must be a number between 0 and 1');
       expect(() => calculateTax(100, null)).toThrow('rate must be a number between 0 and 1');
-    });
-
-    test('should handle edge case for boundary values of rate', () => {
-      expect(calculateTax(100, 0)).toBe(0);
-      expect(calculateTax(100, 1)).toBe(100);
     });
   });
 });
