@@ -3,7 +3,14 @@ function total(items) {
     throw new TypeError('items must be an array');
   }
 
-  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  return items.reduce((sum, item) => {
+    const price = Number(item.price);
+    const qty = Number(item.quantity);
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(qty) || qty < 0) {
+      throw new TypeError('Invalid price or quantity in item');
+    }
+    return sum + price * qty;
+  }, 0);
 }
 
 function calculateTax(amount, rate) {
